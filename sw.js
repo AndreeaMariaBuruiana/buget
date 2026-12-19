@@ -1,6 +1,6 @@
 // Ține fișierele aplicației pe telefon, ca să meargă și fără internet.
 // Datele tale sunt în localStorage și nu trec niciodată pe aici.
-const CACHE = 'buget-v1';
+const CACHE = 'buget-v2';
 const APP_FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP_FILES)).then(() => self.skipWaiting())); });

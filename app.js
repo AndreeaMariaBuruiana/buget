@@ -74,7 +74,7 @@ const I = {
 const DEFAULT = () => ({
   v: 1,
   settings: {
-    theme: 'auto', rate: 5.35, goalEur: 10000, dad: 2500, pluxee: 800, bills: 'auto', restPot: '',
+    theme: 'auto', planStart: '2027-01-04', rate: 5.35, goalEur: 10000, dad: 2500, pluxee: 800, bills: 'auto', restPot: '',
     plan: { spend: 300, xtb: 400, tv: 100 },
     acc: { prep: 'Pregătiri', daily: 'Zi cu zi', sav: 'Savings' },
   },
@@ -142,6 +142,9 @@ function split(ws) {
   }
   return { inc, base, pots, short: left < 0 ? -left : 0, savTotal: sum(pots.map(x => x.a)) };
 }
+const PS = () => weekStart(S.settings.planStart || '2000-01-03');
+const planOn = ws => ws >= PS();
+const curPlanWeek = () => { const w = weekStart(today()); return w < PS() ? PS() : w; };
 function mv(ws, k) { return (S.moves[ws] || {})[k]; }
 function setMv(ws, k, val) { S.moves[ws] = S.moves[ws] || {}; if (val == null) delete S.moves[ws][k]; else S.moves[ws][k] = val; }
 
@@ -247,10 +250,10 @@ function home() {
       <div class="v">${lei(inc.all)}</div><div class="d">${inc.paid ? `${lei(inc.paid)} încasați` : 'Nimic încasat încă'}${inc.unpaid ? `, ${lei(inc.unpaid)} de încasat` : ''}</div>
       <div class="mini"><span style="width:${inc.all ? clamp(moved / inc.all, 0, 1) * 100 : 0}%"></span></div><div class="d">${lei(moved)} mutați din ${lei(inc.all)}</div></button>
     <button class="acc daily" data-act="tab" data-v="cheltuieli"><div class="k"><span>${esc(A.daily)}</span><span>din ${lei(p.spend)}</span></div>
-      <div class="v">${left >= 0 ? lei(left) : '−' + lei(-left)}</div><div class="d">${left >= 0 ? `rămași de cheltuit, ~${lei(left / daysLeft)} pe zi` : 'ai trecut peste bugetul săptămânii'}</div>
+      ${planOn(ws) ? `<div class="v">${left >= 0 ? lei(left) : '−' + lei(-left)}</div><div class="d">${left >= 0 ? `rămași de cheltuit, ~${lei(left / daysLeft)} pe zi` : 'ai trecut peste bugetul săptămânii'}</div>` : `<div class="v">${lei(spent)}</div><div class="d">cheltuiți săptămâna asta. Bugetul de ${lei(p.spend)} pornește pe ${dShort(PS())}.</div>`}
       <div class="mini"><span style="width:${clamp(spent / p.spend, 0, 1) * 100}%"></span></div><div class="d">${lei(spent)} cheltuiți</div></button>
     <button class="acc sav" data-act="tab" data-v="economii"><div class="k"><span>${esc(A.sav)}</span><span>${S.pots.length} borcane</span></div>
-      <div class="v">${lei(sav)}</div><div class="d">${sp.savTotal ? `+${lei(sp.savTotal)} de pus săptămâna asta` : 'Săptămâna asta nu rămâne nimic de pus'}</div>
+      <div class="v">${lei(sav)}</div><div class="d">${!planOn(ws) ? `Primele borcane se umplu din săptămâna ${weekLabel(PS())}` : sp.savTotal ? `+${lei(sp.savTotal)} de pus săptămâna asta` : 'Săptămâna asta nu rămâne nimic de pus'}</div>
       <div class="mini">${S.pots.map((pt, i) => '').join('')}<span style="width:${clamp(sav / Math.max(1, sum(S.pots.map(x => Math.max(+x.target || 0, potBalance(x))))), 0, 1) * 100}%"></span></div><div class="d">din obiectivele borcanelor</div></button>
   </div><div class="dots" id="dots"><i></i><i></i><i></i></div>`;
 
@@ -274,9 +277,9 @@ function home() {
   return `<div class="top"><div><p class="hello">${dLong(today())}</p><h1>Banii tăi</h1></div></div>
   ${accs}
   ${wnav(weekLabel(ws), weekSub(ws), 'wPrev', 'wNext')}
-  <div class="card">
+  ${!planOn(ws) ? `<div class="card"><h3>Planul pornește luni, ${dShort(PS())}</h3><div class="small muted">Până atunci nu ai nimic de mutat și nu se umple niciun borcan. Poți nota deja ședințele și cheltuielile.</div><button class="btn sec" style="margin-top:12px" data-act="goPlan">Vezi săptămâna ${weekLabel(PS())}</button></div>` : `<div class="card">
     <div class="row between" style="margin-bottom:4px"><h3 style="margin:0">Unde muți banii săptămânii</h3><span class="pill p">${lei(inc.all)}</span></div>
-    <div class="small muted">Bifează fiecare transfer după ce l-ai făcut din contul ${esc(A.prep)}. Atinge o sumă ca s-o schimbi.</div>
+    <div class="small muted">Sumele se recalculează singure când adaugi, anulezi sau ștergi o ședință. În borcane intră doar ce bifezi ca mutat din contul ${esc(A.prep)}. Atinge o sumă ca s-o schimbi.</div>
     <div class="flow" style="margin-top:6px">${inc.n ? rows : `<div class="empty">Nu ai ședințe trecute săptămâna asta.<br><button class="btn sm" style="margin-top:12px" data-act="tab" data-v="pregatiri">Adaugă ședințe</button></div>`}</div>
     ${sp.short && inc.n ? `<div class="note b">Săptămâna asta lipsesc <b>${lei(sp.short)}</b>. Pune mai puțin la XTB, nu lua din borcane.</div>` : ''}
     ${tvBuy ? `<div class="note w">Vineri, ${dShort(lf)}, cumperi BET-TR la Tradeville cu cei ~${lei(tvAcc)} strânși luna asta.</div>` : ''}
@@ -286,7 +289,7 @@ function home() {
     <div class="row between" style="margin:12px 0 8px"><div><span class="big">${lei(spent)}</span> <span class="muted">din ${lei(p.spend)}</span></div></div>
     <div class="bar"><span style="width:${clamp(spent / p.spend, 0, 1) * 100}%;background:${st[0] === 'g' ? 'var(--good)' : st[0] === 'w' ? 'var(--warn)' : 'var(--bad)'}"></span>${isNow ? `<i class="mark" style="left:${pace / p.spend * 100}%"></i>` : ''}</div>
     <div class="small muted" style="margin-top:8px">${isNow ? `Linia arată cât ar fi normal să fi cheltuit până azi (${lei(pace)}).` : ''}</div>
-  </div>
+  </div>`}
   <button class="goalhero" style="border:0;width:100%;text-align:left" data-act="tab" data-v="economii">
     <div class="ring">${ring(gp, 74, 8)}</div>
     <div class="l">Ținta de ${eur(S.settings.goalEur)}</div>
@@ -304,8 +307,8 @@ function projection() {
   const nw = netWorth(), need = S.settings.goalEur * R() - nw.lei; if (need <= 0) return 'Ai atins ținta!';
   const recent = []; let w = weekStart(today()); for (let i = 0; i < 6; i++) { w = addDays(w, -7); const x = weekIncome(w).all; if (x) recent.push(x); }
   const avgInc = recent.length ? sum(recent) / recent.length : 1170;
-  const p = S.settings.plan, inv = p.xtb + p.tv, sav = Math.max(0, avgInc - p.spend - inv - billsWeekly(weekStart(today())));
-  const wk = Math.ceil(need / (inv + sav)), d = addDays(today(), wk * 7);
+  const p = S.settings.plan, inv = p.xtb + p.tv, sav = Math.max(0, avgInc - p.spend - inv - billsWeekly(curPlanWeek()));
+  const wk = Math.ceil(need / (inv + sav)), d = addDays(curPlanWeek(), wk * 7);
   return `În ritmul ăsta ajungi pe la ${dShort(d)} ${parse(d).getFullYear()}.`;
 }
 
@@ -401,7 +404,8 @@ function potCard(p, b) {
     <div class="hd"><div class="ico" style="background:${p.color};width:34px;height:34px;border-radius:11px">${I.jar}</div><div><div class="nm">${esc(p.name)}</div><div class="tiny muted">${p.locked ? 'nu se atinge' : p.weekly ? `+${lei(p.weekly)} pe săptămână${S.settings.restPot === p.id ? ', plus ce rămâne' : ''}` : S.settings.restPot === p.id ? 'primește ce rămâne' : ''}</div></div><div class="bal">${lei(b)}</div></div>
     ${tgt || goals.length ? `<div class="bar"><span style="width:${clamp(pct, 0, 1) * 100}%;background:${p.color}"></span></div><div class="ft"><span>${Math.round(clamp(pct, 0, 9) * 100)}% strâns</span><span>${tgt ? (b >= tgt ? 'obiectiv atins' : `mai ai ${lei(tgt - b)} până la ${lei(tgt)}`) : `mai ai ${lei(sum(goals.map(g => g.left)))}`}</span></div>` : ''}</button>
     ${goals.map(g => `<button class="goal" style="border-left:0;border-right:0;border-bottom:0;background:none;width:100%;text-align:left" data-act="editGoal" data-id="${g.id}"><div style="flex:none">${ring(g.pct, 46, 6, p.color, 'var(--soft)')}</div><div class="grow"><div class="gt">${esc(g.name)}</div><div class="gs">${g.date ? dShort(g.date) + '. ' : ''}${g.left > 0 ? `Mai ai ${lei(g.left)}${g.weeks ? `, ~${lei(r10(g.perWeek))} pe săptămână` : ''}` : 'Strâns tot'}</div></div><div class="right"><div class="amt">${lei(g.have)}</div><div class="tiny muted">din ${lei(g.amount)}</div></div></button>`).join('')}
-    <div class="row" style="gap:8px;margin-top:10px"><button class="btn sec sm" data-act="addGoal" data-id="${p.id}">Obiectiv nou</button><button class="btn sec sm" data-act="adjPot" data-id="${p.id}">Pune sau scoate bani</button></div>
+    ${potWeekLine(p)}
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sec sm" data-act="potHist" data-id="${p.id}">Istoric</button><button class="btn sec sm" data-act="addGoal" data-id="${p.id}">Obiectiv nou</button><button class="btn sec sm" data-act="adjPot" data-id="${p.id}">Pune sau scoate</button></div>
   </div>`;
 }
 
@@ -420,6 +424,7 @@ function settings() {
   <div class="card"><h3>Conturile tale</h3>${inp('acc.prep', A.prep, 'Unde intră pregătirile', 'text')}${inp('acc.daily', A.daily, 'De zi cu zi', 'text')}${inp('acc.sav', A.sav, 'Economii', 'text')}</div>
   <h2>Facturi fixe <button class="act" data-act="addBill">Adaugă</button></h2>
   <div class="list">${S.bills.map(b => `<button class="li" data-act="editBill" data-id="${b.id}"><div class="grow"><div class="t">${esc(b.name)}</div><div class="s">pe ${b.day || 5} ale lunii</div></div><div class="amt">${lei(b.amount)}</div></button>`).join('') || '<div class="empty">Nicio factură</div>'}</div>
+  <div class="card"><h3>Începutul planului</h3>${inp('planStart', s.planStart, 'Din ce zi împart banii pe săptămâni', 'date')}<div class="small muted" style="margin-top:8px">Înainte de această zi nu se calculează transferuri, buget sau borcane.</div></div>
   <div class="card"><h3>Ținta și cursul</h3><div class="grid2">${inp('goalEur', s.goalEur, 'Ținta (€)')}${inp('rate', s.rate, 'Curs lei / €')}</div></div>
   <div class="card"><h3>Aspect</h3><div class="seg">${[['auto', 'Automat'], ['light', 'Luminos'], ['dark', 'Întunecat']].map(([k, n]) => `<button class="${s.theme === k ? 'on' : ''}" data-act="theme" data-v="${k}">${n}</button>`).join('')}</div></div>
   ${S.students.some(x => x.active === false) ? `<h2>Elevi care nu mai vin</h2><div class="list">${S.students.filter(x => x.active === false).map(x => `<button class="li" data-act="editStudent" data-id="${x.id}"><div class="grow t">${esc(x.name)}</div><div class="amt">${lei(x.price)}</div></button>`).join('')}</div>` : ''}
@@ -544,6 +549,23 @@ function goalSheet(g, potId) {
   });
   $('#sheet').dataset.del = isNew ? '' : 'goal:' + g.id;
 }
+function potWeekLine(p) {
+  if (p.locked) return '';
+  const ws = curPlanWeek(), x = split(ws).pots.find(y => y.pot.id === p.id), m = mv(ws, 'pot:' + p.id);
+  if (!x) return '';
+  const done = m && m.done, a = done ? +m.a : x.a;
+  return `<div class="note ${done ? 'g' : ''}" style="margin-top:10px">Săptămâna ${weekLabel(ws)}: ${done ? `ai pus ${lei(a)}` : a > 0 ? `ai de pus ${lei(a)}. Bifează pe Acasă după ce muți banii.` : 'nu rămâne nimic de pus deocamdată (adaugă ședințele săptămânii).'}</div>`;
+}
+function potHistSheet(id) {
+  const p = S.pots.find(x => x.id === id), items = [];
+  Object.entries(S.moves).forEach(([ws, m]) => { const x = m['pot:' + id]; if (x && x.done) items.push({ d: addDays(ws, 4), t: `Transfer săptămâna ${weekLabel(ws)}`, a: +x.a }); });
+  S.expenses.forEach(e => { if (e.src === 'pot:' + id) items.push({ d: e.date, t: e.note || cat(e.cat).n, a: -myPart(e) }); });
+  S.adj.forEach(a => { if (a.pot === id) items.push({ d: a.date, t: a.note || (a.a > 0 ? 'Pus manual' : 'Scos manual'), a: +a.a }); });
+  items.sort((a, b) => b.d.localeCompare(a.d));
+  openSheet(`<h2>${esc(p.name)}</h2><p class="sub">Sold: ${lei(potBalance(p))}${+p.start ? `, din care ${lei(p.start)} sold de pornire` : ''}</p>
+    <div class="list">${items.length ? items.map(i => `<div class="li"><div class="grow"><div class="t">${esc(i.t)}</div><div class="s">${dShort(i.d)}</div></div><div class="amt ${i.a < 0 ? 'bad' : 'good'}">${i.a > 0 ? '+' : '−'}${lei(Math.abs(i.a))}</div></div>`).join('') : '<div class="empty">Încă nimic. Banii intră aici când bifezi transferul pe Acasă.</div>'}</div>
+    <button class="btn sec" data-act="closeSheet">Închide</button>`);
+}
 function adjSheet(potId) {
   const p = S.pots.find(x => x.id === potId);
   openSheet(`<h2>${esc(p.name)}</h2><p class="sub">Sold acum: ${lei(potBalance(p))}</p>
@@ -604,7 +626,8 @@ const ACT = {
   addExp: () => expSheet(), editExp: el => expSheet(S.expenses.find(s => s.id === el.dataset.id)),
   addPot: () => potSheet(), editPot: el => potSheet(S.pots.find(s => s.id === el.dataset.id)),
   addGoal: el => goalSheet(null, el.dataset.id), editGoal: el => goalSheet(S.goals.find(s => s.id === el.dataset.id)),
-  adjPot: el => adjSheet(el.dataset.id),
+  adjPot: el => adjSheet(el.dataset.id), potHist: el => potHistSheet(el.dataset.id),
+  goPlan: () => { UI.week = PS(); UI.month = monthOf(UI.week); },
   addAsset: () => assetSheet(), editAsset: el => assetSheet(S.assets.find(s => s.id === el.dataset.id)),
   addBill: () => billSheet(), editBill: el => billSheet(S.bills.find(s => s.id === el.dataset.id)),
   editBillMonth: el => billMonthSheet(el.dataset.id, el.dataset.m),
@@ -655,7 +678,7 @@ document.addEventListener('click', ev => {
   const f = ACT[el.dataset.act]; if (!f) return;
   ev.preventDefault();
   f(el);
-  if (!el.dataset.act.startsWith('sheet') && !/^(add|edit|adj)/.test(el.dataset.act) && el.dataset.act !== 'closeSheet') render();
+  if (!el.dataset.act.startsWith('sheet') && !/^(add|edit|adj|potHist)/.test(el.dataset.act) && el.dataset.act !== 'closeSheet') render();
 });
 document.addEventListener('change', ev => {
   const el = ev.target;

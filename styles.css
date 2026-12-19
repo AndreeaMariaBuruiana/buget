@@ -136,7 +136,7 @@ h3{font:650 15px/1.2 var(--font);margin:0 0 10px}
 .btn.grad{background:var(--g-prep);color:#fff}
 .btn.sec{background:var(--soft);color:var(--text)}
 .btn.danger{background:var(--bad-soft);color:var(--bad)}
-.btn.sm{width:auto;padding:9px 14px;font-size:14px;border-radius:12px}
+.btn.sm{width:auto;padding:8px 11px;font-size:13px;border-radius:11px}
 .btns{display:flex;gap:10px;margin-top:14px}
 .btns .btn{flex:1}
 .fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 86px);width:60px;height:60px;border-radius:20px;border:0;background:var(--g-prep);color:#fff;box-shadow:0 10px 26px rgba(108,92,231,.45);display:grid;place-items:center;z-index:5}
