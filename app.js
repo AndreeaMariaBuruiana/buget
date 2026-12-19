@@ -280,7 +280,8 @@ function home() {
   ${!planOn(ws) ? `<div class="card"><h3>Planul pornește luni, ${dShort(PS())}</h3><div class="small muted">Până atunci nu ai nimic de mutat și nu se umple niciun borcan. Poți nota deja ședințele și cheltuielile.</div><button class="btn sec" style="margin-top:12px" data-act="goPlan">Vezi săptămâna ${weekLabel(PS())}</button></div>` : `<div class="card">
     <div class="row between" style="margin-bottom:4px"><h3 style="margin:0">Unde muți banii săptămânii</h3><span class="pill p">${lei(inc.all)}</span></div>
     <div class="small muted">Sumele se recalculează singure când adaugi, anulezi sau ștergi o ședință. În borcane intră doar ce bifezi ca mutat din contul ${esc(A.prep)}. Atinge o sumă ca s-o schimbi.</div>
-    <div class="flow" style="margin-top:6px">${inc.n ? rows : `<div class="empty">Nu ai ședințe trecute săptămâna asta.<br><button class="btn sm" style="margin-top:12px" data-act="tab" data-v="pregatiri">Adaugă ședințe</button></div>`}</div>
+    ${!inc.n && moved ? `<div class="note w">Ai bifat transferuri de ${lei(moved)}, dar săptămâna asta nu mai are ședințe. Debifează ce n-ai mutat de fapt.</div>` : ''}
+    <div class="flow" style="margin-top:6px">${inc.n || moved ? rows : `<div class="empty">Nu ai ședințe trecute săptămâna asta.<br><button class="btn sm" style="margin-top:12px" data-act="tab" data-v="pregatiri">Adaugă ședințe</button></div>`}</div>
     ${sp.short && inc.n ? `<div class="note b">Săptămâna asta lipsesc <b>${lei(sp.short)}</b>. Pune mai puțin la XTB, nu lua din borcane.</div>` : ''}
     ${tvBuy ? `<div class="note w">Vineri, ${dShort(lf)}, cumperi BET-TR la Tradeville cu cei ~${lei(tvAcc)} strânși luna asta.</div>` : ''}
   </div>
@@ -355,18 +356,24 @@ function expenses() {
   const m = v === 'luna' ? UI.month : monthOf(from);
   const bills = S.bills.map(b => { const k = m + ':' + b.id, paid = !!S.billPaid[k]; return `<div class="frow"><div class="ico" style="background:#8E8AA0">${I.bill}</div><button class="grow" style="border:0;background:none;text-align:left;padding:0" data-act="editBillMonth" data-id="${b.id}" data-m="${m}"><div class="t">${esc(b.name)}</div><div class="s">pe ${b.day || 5} ${LUNI[+m.slice(5) - 1]}</div></button><div class="amt">${lei(billAmount(b, m))}</div><button class="chk ${paid ? 'on' : ''}" data-act="toggleBill" data-k="${k}" aria-label="Plătit">${I.check}</button></div>`; }).join('');
   const sp = sum(daily.map(myPart));
+  const pluxLeft = S.settings.pluxee - sum(S.expenses.filter(e => e.src === 'pluxee' && monthOf(e.date) === m).map(myPart));
+  const fundNeed = billsGap(m), fundPut = sum(mondaysIn(m).map(w => { const x = mv(w, 'bills'); return x && x.done ? +x.a || 0 : 0; }));
+  const billsPaid = sum(S.bills.filter(b => S.billPaid[m + ':' + b.id]).map(b => billAmount(b, m)));
   return `<div class="top"><div><p class="hello">${esc(S.settings.acc.daily)}</p><h1>Cheltuieli</h1></div></div>
   <div class="seg" style="margin-bottom:12px"><button class="${v === 'sapt' ? 'on' : ''}" data-act="expView" data-v="sapt">Săptămâna</button><button class="${v === 'luna' ? 'on' : ''}" data-act="expView" data-v="luna">Luna</button></div>
   ${nav}
   <div class="tiles">
     <div class="tile"><div class="l">Din bugetul de cheltuit</div><div class="v ${sp > budget ? 'bad' : ''}">${lei(sp)}</div><div class="n">din ${lei(budget)}</div></div>
-    <div class="tile"><div class="l">Pluxee</div><div class="v">${lei(sum(plux.map(myPart)))}</div><div class="n">${v === 'luna' ? `din ${lei(S.settings.pluxee)}` : 'pentru mâncare'}</div></div>
+    <div class="tile"><div class="l">Pluxee</div><div class="v">${lei(sum(plux.map(myPart)))}</div><div class="n">${pluxLeft >= 0 ? `rămași ${lei(pluxLeft)}` : `peste cu ${lei(-pluxLeft)}`} din ${lei(S.settings.pluxee)} în ${LUNI[+m.slice(5) - 1]}</div></div>
   </div>
   ${fromPots.length ? `<div class="card small">Din borcane: <b>${lei(sum(fromPots.map(myPart)))}</b> (${[...new Set(fromPots.map(e => potName(e.src)))].join(', ')})</div>` : ''}
   ${cats.length ? `<div class="card"><h3>Pe ce s-au dus</h3>${cats.map(([c, a]) => `<div class="cbar"><div class="tp"><span>${esc(cat(c).n)}</span><b class="num">${lei(a)}</b></div><div class="bar"><span style="width:${a / max * 100}%;background:${cat(c).c}"></span></div></div>`).join('')}</div>` : ''}
   <h2>Toate cheltuielile</h2>
   <div class="list">${ex.length ? ex.map(expRow).join('') : '<div class="empty">Nicio cheltuială aici. Apasă + ca s-o adaugi.</div>'}</div>
   ${S.bills.length ? `<h2>Facturi, ${LUNI[+m.slice(5) - 1]}</h2><div class="card"><div class="flow">${bills}</div>
+    <div class="cbar" style="margin-top:12px"><div class="tp"><span>Plătite</span><b class="num">${lei(billsPaid)} din ${lei(billsMonth(m))}</b></div><div class="bar"><span style="width:${clamp(billsPaid / Math.max(1, billsMonth(m)), 0, 1) * 100}%;background:var(--good)"></span></div></div>
+    <div class="cbar"><div class="tp"><span>Partea ta, strânsă din pregătiri</span><b class="num">${lei(fundPut)} din ${lei(fundNeed)}</b></div><div class="bar"><span style="width:${clamp(fundPut / Math.max(1, fundNeed), 0, 1) * 100}%;background:#8E8AA0"></span></div>
+    <div class="small muted" style="margin-top:4px">${fundPut >= fundNeed ? 'Ai strâns toată partea ta pe luna asta.' : `Mai ai de strâns ${lei(fundNeed - fundPut)}. Se adună când bifezi „Diferența la facturi” pe Acasă.`}</div></div>
     <div class="note">Total ${lei(billsMonth(m))}. Tata dă ${lei(S.settings.dad)}, deci pui tu ${lei(billsGap(m))}${S.settings.bills === 'auto' ? `, adică ~${lei(billsWeekly(mondaysIn(m)[0] || from))} pe săptămână` : ''}.</div></div>` : ''}`;
 }
 function potName(src) { const p = S.pots.find(x => 'pot:' + x.id === src); return p ? p.name : 'borcan'; }
