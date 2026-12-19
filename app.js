@@ -243,11 +243,15 @@ function home() {
   const st = spent > p.spend ? ['b', 'Peste buget'] : spent > pace + 20 ? ['w', 'Cheltui prea repede'] : ['g', 'În grafic'];
   const daysLeft = 7 - dayIdx;
   const moved = sum([...sp.base, ...sp.pots].map(x => { const m = mv(ws, x.k); return m && m.done ? +m.a : 0; }));
+  const short = { spend: 'Cheltuit', bills: 'Facturi', xtb: 'XTB', tv: 'Tradeville' };
+  const pie = [...sp.base.map(x => ({ n: short[x.k], v: +x.a || 0, c: x.c })), { n: 'Savings', v: sp.savTotal, c: ACC.sav }];
   const sav = savTotal(), nw = netWorth(), goalLei = S.settings.goalEur * R(), gp = nw.lei / goalLei;
 
   const accs = `<div class="accs" id="accs">
     <button class="acc prep" data-act="tab" data-v="pregatiri"><div class="k"><span>${esc(A.prep)}</span><span>${inc.n} ședințe</span></div>
-      <div class="v">${lei(inc.all)}</div><div class="d">${inc.paid ? `${lei(inc.paid)} încasați` : 'Nimic încasat încă'}${inc.unpaid ? `, ${lei(inc.unpaid)} de încasat` : ''}</div>
+      <div class="accrow"><div><div class="v">${lei(inc.all)}</div><div class="d">${inc.paid ? `${lei(inc.paid)} încasați` : 'Nimic încasat încă'}${inc.unpaid ? `, ${lei(inc.unpaid)} de încasat` : ''}</div></div>
+      ${inc.all && planOn(ws) ? `<div class="accpie">${donut(pie, 70, 13)}</div>` : ''}</div>
+      ${inc.all && planOn(ws) ? `<div class="acclg">${pie.filter(x => x.v > 0).map(x => `<span><i style="background:${x.c}"></i>${x.n} ${fmt(x.v)}</span>`).join('')}</div>` : ''}
       <div class="mini"><span style="width:${inc.all ? clamp(moved / inc.all, 0, 1) * 100 : 0}%"></span></div><div class="d">${lei(moved)} mutați din ${lei(inc.all)}</div></button>
     <button class="acc daily" data-act="tab" data-v="cheltuieli"><div class="k"><span>${esc(A.daily)}</span><span>din ${lei(p.spend)}</span></div>
       ${planOn(ws) ? `<div class="v">${left >= 0 ? lei(left) : '−' + lei(-left)}</div><div class="d">${left >= 0 ? `rămași de cheltuit, ~${lei(left / daysLeft)} pe zi` : 'ai trecut peste bugetul săptămânii'}</div>` : `<div class="v">${lei(spent)}</div><div class="d">cheltuiți săptămâna asta. Bugetul de ${lei(p.spend)} pornește pe ${dShort(PS())}.</div>`}
@@ -364,7 +368,7 @@ function expenses() {
   ${nav}
   <div class="tiles">
     <div class="tile"><div class="l">Din bugetul de cheltuit</div><div class="v ${sp > budget ? 'bad' : ''}">${lei(sp)}</div><div class="n">din ${lei(budget)}</div></div>
-    <div class="tile"><div class="l">Pluxee</div><div class="v">${lei(sum(plux.map(myPart)))}</div><div class="n">${pluxLeft >= 0 ? `rămași ${lei(pluxLeft)}` : `peste cu ${lei(-pluxLeft)}`} din ${lei(S.settings.pluxee)} în ${LUNI[+m.slice(5) - 1]}</div></div>
+    <div class="tile"><div class="l">Pluxee</div><div class="v">${lei(sum(plux.map(myPart)))}</div><div class="n">${pluxLeft >= 0 ? `rămași ${fmt(pluxLeft)}` : `peste cu ${fmt(-pluxLeft)}`} din ${lei(S.settings.pluxee)}, ${LUNI[+m.slice(5) - 1]}</div></div>
   </div>
   ${fromPots.length ? `<div class="card small">Din borcane: <b>${lei(sum(fromPots.map(myPart)))}</b> (${[...new Set(fromPots.map(e => potName(e.src)))].join(', ')})</div>` : ''}
   ${cats.length ? `<div class="card"><h3>Pe ce s-au dus</h3>${cats.map(([c, a]) => `<div class="cbar"><div class="tp"><span>${esc(cat(c).n)}</span><b class="num">${lei(a)}</b></div><div class="bar"><span style="width:${a / max * 100}%;background:${cat(c).c}"></span></div></div>`).join('')}</div>` : ''}

@@ -60,6 +60,10 @@ h3{font:650 15px/1.2 var(--font);margin:0 0 10px}
 .acc .d{font-size:13px;opacity:.92;margin-top:6px;position:relative;z-index:1}
 .acc .mini{height:7px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin-top:14px;position:relative;z-index:1}
 .acc .mini span{display:block;height:100%;border-radius:99px;background:#fff}
+.acc .accrow{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;z-index:1}
+.acc .accpie{flex:none;background:#fff;border-radius:50%;padding:4px;margin-top:10px;line-height:0;box-shadow:0 4px 12px rgba(40,20,90,.18)}
+.acc .acclg{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11.5px;font-weight:600;margin-top:10px;position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.acc .acclg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;box-shadow:0 0 0 1.5px #fff;vertical-align:0}
 .acc.daily .mini{background:rgba(58,30,16,.14)} .acc.daily .mini span{background:#3A1E10}
 .dots{display:flex;justify-content:center;gap:6px;margin-bottom:10px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
