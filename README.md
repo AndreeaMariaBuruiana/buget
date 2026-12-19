@@ -1,6 +1,6 @@
 # Buget
 
-Web app pentru iPhone (PWA): banii din pregătiri, împărțiți săptămânal pe trei conturi (pregătiri, zi cu zi, savings), cu borcane și obiective în savings, cheltuieli, facturi, calendarul de ședințe și ținta de avere.
+Web app pentru iPhone (PWA): cardul de pregătiri golit în fiecare luni (cheltuit, XTB, Tradeville în savings), cash-ul împărțit la început de lună pe facturi și borcane, cheltuieli, facturi, calendarul de ședințe și ținta de avere.
 
 **Datele nu sunt în acest repository.** Stau doar pe telefon (localStorage). Aplicația pornește goală; datele se încarcă dintr-un fișier de backup (`.json`) importat pe telefon.
 
