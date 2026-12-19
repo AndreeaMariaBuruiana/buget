@@ -1,0 +1,6 @@
+# date personale: nu se publică
+*.backup.json
+buget-backup-*.json
+date-*.json
+seed.html
+frames.html

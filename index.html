@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buget</title>
+<meta name="description" content="Banii din pregătiri, împărțiți pe săptămâni">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Buget">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F5F3FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#110F18" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <main id="view"></main>
+  <button class="fab" id="fab" data-act="addExp" aria-label="Adaugă"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <nav class="tabbar" id="tabbar">
+    <button data-act="tab" data-v="acasa"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg><span>Acasă</span></button>
+    <button data-act="tab" data-v="pregatiri"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Pregătiri</span></button>
+    <button data-act="tab" data-v="cheltuieli"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-2.5-1.6L13 20.5l-2.5-1.6-2 1.6L6 18.9z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg><span>Cheltuieli</span></button>
+    <button data-act="tab" data-v="economii"><svg viewBox="0 0 24 24"><path d="M8 3.5h8M7.5 6.5h9"/><path d="M7.5 6.5C5.5 8 5 9.5 5 12v6a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18v-6c0-2.5-.5-4-2.5-5.5"/><path d="M5 13h14"/></svg><span>Economii</span></button>
+    <button data-act="tab" data-v="setari"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Setări</span></button>
+  </nav>
+</div>
+<div id="sheet-wrap" class="sheet-wrap"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
